@@ -1,0 +1,14 @@
+node_modules/
+.next/
+next-env.d.ts
+.local/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+coverage/
+dist/
+.DS_Store
+Thumbs.db
