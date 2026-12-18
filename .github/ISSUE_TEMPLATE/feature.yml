@@ -1,0 +1,15 @@
+name: Новая функция
+description: Предложить улучшение Goal Ladder
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Какую задачу нужно решить и для кого?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Как проверить результат?
+    validations:
+      required: true

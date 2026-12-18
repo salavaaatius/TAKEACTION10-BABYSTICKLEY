@@ -1,0 +1,15 @@
+name: Ошибка
+description: Описать воспроизводимую проблему без личных данных
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения и окружение
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Фактический и ожидаемый результат
+    validations:
+      required: true

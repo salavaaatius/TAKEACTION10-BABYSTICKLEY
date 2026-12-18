@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: true
+  esbuild: true
+  unrs-resolver: false
+  '@prisma/engines': false
+  better-sqlite3: false
