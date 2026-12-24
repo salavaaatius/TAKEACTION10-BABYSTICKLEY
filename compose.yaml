@@ -1,0 +1,60 @@
+name: goal-ladder
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a random admin password}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set a random hex password}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ladder", "-d", "ladder"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [storage]
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://ladder:${APP_DB_PASSWORD}@db:5432/ladder
+      BETTER_AUTH_URL: https://${SITE_HOST:?set the public hostname}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set a random auth secret}
+      SMTP_URL: ${SMTP_URL:?set a TLS mail transport}
+      MAIL_FROM: ${MAIL_FROM:?set the sender}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:?set the administrator}
+      LOCAL_MAIL: "0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [storage, web]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [web]
+volumes:
+  database:
+  certificates:
+networks:
+  storage:
+    internal: true
+  web:

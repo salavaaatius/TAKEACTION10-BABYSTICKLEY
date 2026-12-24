@@ -1,0 +1,17 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!next.config.mjs
+!tsconfig.json
+!public/
+!public/**
+!src/
+!src/**
+!db/
+db/**
+!db/*.sql
+!scripts/
+scripts/**
+!scripts/preflight.mjs
+!scripts/migrate.mjs

@@ -1,11 +1,14 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-where node.exe >nul 2>nul
+if exist ".local\node.exe" set "PATH=%CD%\.local;%PATH%"
+node.exe -e "process.exit(process.versions.node.split('.')[0] === '24' ? 0 : 1)" >nul 2>nul
 if errorlevel 1 (
-  echo Node.js 24 or newer is required to start this project.
+  echo Install Node.js 24 and reopen this file.
+  pause
   exit /b 1
-) else (
-  node.exe scripts/start.mjs
 )
+node.exe scripts/start.mjs
+set "result=%ERRORLEVEL%"
 pause
+exit /b %result%

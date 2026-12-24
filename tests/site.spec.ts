@@ -85,6 +85,10 @@ test.afterAll(async () => {
   }
 });
 test("public navigation, Cyrillic search, access control", async ({ page }) => {
+  const health = await page.request.get("/api/health");
+  expect(health.status()).toBe(200);
+  expect(await health.json()).toEqual({ ok: true });
+  expect(health.headers()["cache-control"]).toContain("no-store");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Рейтинг" })).toBeVisible();
   await page.goto("/leaderboard?s=алиса");

@@ -1,0 +1,17 @@
+# Isolated CI configuration. Use only with a fresh project name on a test runner.
+services:
+  app:
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/smtp.crt
+    volumes:
+      - ./deploy/test-certs/smtp.crt:/certs/smtp.crt:ro
+    depends_on:
+      smtp:
+        condition: service_started
+  smtp:
+    image: node:24-bookworm-slim
+    command: ["node", "/test/smtp.mjs"]
+    networks: [web]
+    volumes:
+      - ./deploy/test-certs:/certs:ro
+      - ./deploy/smtp-test.mjs:/test/smtp.mjs:ro
