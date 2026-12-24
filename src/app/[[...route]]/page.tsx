@@ -14,6 +14,8 @@ import {
 import { Join, Auth, Logout } from "@/components/forms";
 import { Forum, Profile } from "@/components/community";
 import { Admin } from "@/components/admin";
+import { Experience } from "@/components/experience";
+import { dayXP, levelXP } from "@/lib/experience.mjs";
 export const dynamic = "force-dynamic";
 async function screen(ctx: Context) {
   const { path, q, user } = ctx;
@@ -93,11 +95,15 @@ async function screen(ctx: Context) {
       return (
         <div className="reading">
           <div className="pageTitle between">
-            <h1>{user.name}</h1>
+            <h1 className="person">
+              <Avatar uid={user.id} name={user.name} />
+              {user.name}
+            </h1>
             {user.admin && <a href="/admin">Управление</a>}
             <Logout />
           </div>
           <Hero goal={goal} />
+          <Experience uid={user.id} />
           {other.length > 0 && (
             <section className="panel pad">
               <h2>Архив</h2>
@@ -136,14 +142,24 @@ async function screen(ctx: Context) {
             календаре, накопленный результат сохраняется. Процент показывает
             долю выполненных дней от всего срока события.
           </p>
-          <h2>03 · Следите за рейтингом</h2>
+          <h2 id="xp">03 · Развивайте навыки</h2>
+          <p>
+            Укажите направление цели — форма, знания, дисциплина или общение.
+            Первая отметка за сутки по UTC приносит {dayXP} XP в выбранном
+            направлении. При смене цели в те же сутки можно отметить новый шаг.
+            Дополнительный опыт за него не начисляется. Стартовый уровень —
+            первый, каждые {levelXP} XP открывают следующий. В профиле видны
+            награды за 1, 7 и 30 дней с опытом и за развитие двух направлений.
+            Дни могут идти с перерывами. Архив сохраняет опыт и награды.
+          </p>
+          <h2>04 · Следите за рейтингом</h2>
           <p>
             Все неархивные публичные цели участвуют в рейтинге по числу
             выполненных дней, включая цели с истёкшим сроком. В отдельном зачёте
             учитываются полученные голоса. При равных результатах выше тот, кто
             вступил раньше, затем порядок определяет идентификатор цели.
           </p>
-          <h2>04 · Поддерживайте других</h2>
+          <h2>05 · Поддерживайте других</h2>
           <p>
             После подтверждения почты можно общаться на форуме и в дневниках
             даже без своей цели. За сутки по UTC доступен один голос за другого

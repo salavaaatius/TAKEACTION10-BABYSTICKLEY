@@ -106,6 +106,7 @@ test("two verified users, custom duration, photo, permissions, forum, reset", as
   await page.getByLabel("Цель", { exact: true }).fill(key);
   await page.getByLabel("Ежедневный шаг").fill("Нарисовать эскиз");
   await page.getByLabel("Срок в днях").fill("43");
+  await page.getByLabel("Направление развития").selectOption("mind");
   await page.getByLabel("Разрешить фото").check();
   await page.getByText("Продолжить").click();
   await page.getByText("Опубликовать цель").click();
@@ -222,6 +223,47 @@ test("two verified users, custom duration, photo, permissions, forum, reset", as
   await page.getByLabel("Пароль").fill(password + "new");
   await page.getByRole("button", { name: "Войти" }).click();
   await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
+  const growth = page.getByRole("region", { name: "Личный прогресс" });
+  await expect(growth.locator("strong")).toHaveText("10 XP");
+  await expect(
+    growth.locator(".skills div").filter({ hasText: "Знания" }),
+  ).toContainText("10 XP");
+  await expect(growth.locator(".earned")).toHaveText(/Первый шаг/);
+  await page.setViewportSize({ width: 320, height: 820 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  expect((await api(page, { action: "archive", id })).ok()).toBe(true);
+  const nextGoal = {
+    action: "goal",
+    title: key,
+    step: "Новый шаг",
+    days: 1,
+    zone: "UTC",
+    voting: true,
+    images: false,
+  };
+  expect(
+    (await api(page, { ...nextGoal, direction: "unknown" })).status(),
+  ).toBe(400);
+  const created = await api(page, { ...nextGoal, direction: "body" });
+  expect(created.ok()).toBe(true);
+  const nextId = (await created.json()).url.slice(3);
+  const sameDay = await api(page, {
+    action: "check",
+    id: nextId,
+    day: 1,
+    body: "",
+  });
+  expect(sameDay.ok()).toBe(true);
+  await page.reload();
+  await expect(growth.locator("strong")).toHaveText("10 XP");
+  await expect(
+    growth.locator(".skills div").filter({ hasText: "Форма" }),
+  ).toContainText("0 XP");
+  await expect(
+    page.getByRole("link", { name: /43/ }).filter({ hasText: key }),
+  ).toBeVisible();
 });
 test("admin, shared event, simultaneous requests and archive", async ({
   page,

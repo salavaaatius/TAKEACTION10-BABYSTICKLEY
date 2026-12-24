@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import sharp from "sharp";
 import { hasZone } from "@/lib/rules.mjs";
+import { dayXP, directions } from "@/lib/experience.mjs";
 import { isAdmin } from "./db";
 import type { Viewer } from "./auth";
 const id = z.uuid();
@@ -27,6 +28,7 @@ const data = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("goal"),
     ...goal,
+    direction: z.enum(Object.keys(directions)).default("discipline"),
     event: id.optional(),
     zone,
     days,
@@ -136,8 +138,8 @@ export async function execute(
         ).id;
       }
       const g = await query(
-        "insert into goals(uid,event,title,step) values($1,$2,$3,$4) returning id",
-        [uid, event, a.title, a.step],
+        "insert into goals(uid,event,title,step,direction) values($1,$2,$3,$4,$5) returning id",
+        [uid, event, a.title, a.step, a.direction],
       );
       return { url: "/p/" + g.id };
     }
@@ -161,7 +163,7 @@ export async function execute(
         "Отметиться можно только за сегодня в пределах срока цели.",
       );
       const check = await query(
-        "insert into checkins(goal,day) values($1,$2) on conflict do nothing returning id",
+        "insert into checkins(goal,day,created) values($1,$2,clock_timestamp()) on conflict do nothing returning id",
         [a.id, g.today],
       );
       if (!check) return { message: "Сегодня уже есть отметка." };
@@ -199,7 +201,15 @@ export async function execute(
           a.body,
           image,
         ]);
-      return { message: "Шаг засчитан!" };
+      const earned = await query(
+        "select 1 from earned_days where uid=$1 and checkin=$2",
+        [uid, check.id],
+      );
+      return {
+        message: earned
+          ? `Шаг засчитан! +${dayXP} XP`
+          : "Шаг засчитан! Опыт за эти сутки уже получен.",
+      };
     }
     case "vote": {
       const g = await query(

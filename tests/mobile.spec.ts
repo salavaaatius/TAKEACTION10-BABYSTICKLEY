@@ -30,10 +30,12 @@ test("Мобильная вёрстка и черновик в новой вкл
   await page.getByLabel("Цель", { exact: true }).fill("Прочитать книгу");
   await page.getByLabel("Ежедневный шаг").fill("Читать по 15 страниц");
   await page.getByLabel("Срок в днях").fill("27");
+  await page.getByLabel("Направление развития").selectOption("mind");
   await page.getByRole("button", { name: "Продолжить" }).click();
   const another = await context.newPage();
   await another.goto("/join");
   await expect(another.getByLabel("Срок в днях")).toHaveValue("27");
+  await expect(another.getByLabel("Направление развития")).toHaveValue("mind");
   await expect(another.getByLabel("Цель", { exact: true })).toHaveValue(
     "Прочитать книгу",
   );

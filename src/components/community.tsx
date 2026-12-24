@@ -26,6 +26,7 @@ import {
 } from "./common";
 import { Action, Modal, NewTopic } from "./forms";
 import { status, daysLabel } from "@/lib/rules.mjs";
+import { directions } from "@/lib/experience.mjs";
 
 function Tools({ ctx, item, kind }: { ctx: Context; item: Row; kind: string }) {
   const { user } = ctx;
@@ -283,7 +284,7 @@ export async function Profile({ ctx, id }: { ctx: Context; id: string }) {
   if (!z.uuid().safeParse(id).success) notFound();
   const { user } = ctx;
   const g = await one(
-    "select p.*,b.rank,b.vrank from profiles p left join board b using(id) where p.id=$1 and (p.public or p.uid=$2)",
+    "select p.*,g.direction,b.rank,b.vrank from profiles p join goals g using(id) left join board b using(id) where p.id=$1 and (p.public or p.uid=$2)",
     [id, user?.id ?? null],
   );
   if (!g) notFound();
@@ -322,7 +323,7 @@ export async function Profile({ ctx, id }: { ctx: Context; id: string }) {
                 {new Date(g.joined).toLocaleDateString("ru-RU", {
                   timeZone: g.zone,
                 })}{" "}
-                · {g.zone}
+                · {g.zone} · {directions[g.direction as keyof typeof directions]}
               </small>
             </div>
           </div>

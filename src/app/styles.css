@@ -373,10 +373,9 @@ main.wrap {
 }
 .rankRow {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1.32fr) minmax(0, 1.42fr) minmax(
-      98px,
-      0.88fr
-    ) 58px;
+  grid-template-columns:
+    32px minmax(0, 1.32fr) minmax(0, 1.42fr) minmax(98px, 0.88fr)
+    58px;
   gap: 16px;
   align-items: center;
   padding: 15px 25px;
@@ -865,6 +864,90 @@ details {
   max-height: 520px;
   object-fit: contain;
   border-radius: 12px;
+}
+.pageTitle h1.person {
+  font-size: clamp(24px, 4vw, 36px);
+}
+.growth {
+  margin-top: 22px;
+}
+.growth strong,
+.growth a {
+  color: var(--blue);
+  font-weight: 650;
+}
+.growth progress {
+  margin: 15px 0 6px;
+}
+.skills,
+.awards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(152px, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+  padding: 0;
+  font-size: 14px;
+}
+.skills div {
+  color: #233975;
+  background: #eef3ff;
+  padding: 16px;
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+.skills b {
+  font: 800 21px var(--title);
+}
+.skills div:nth-child(2) {
+  color: #255753;
+  background: #e6f8f2;
+}
+.skills div:nth-child(3) {
+  color: #804220;
+  background: #fff0e7;
+}
+.skills div:nth-child(4) {
+  color: #4a3b78;
+  background: #f0edff;
+}
+.awards li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--sub);
+}
+.awards .earned {
+  color: #714306;
+  border-color: #efcf97;
+  background: #fff8df;
+}
+.awards small {
+  display: block;
+  color: inherit;
+}
+.growth p {
+  font-size: 14px;
+}
+@media (max-width: 440px) {
+  .skills,
+  .awards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .skills div,
+  .awards li {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  .awards li {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+  }
 }
 .rules h1 {
   margin-top: 0;
