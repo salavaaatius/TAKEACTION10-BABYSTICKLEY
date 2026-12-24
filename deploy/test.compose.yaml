@@ -1,5 +1,9 @@
 # Isolated CI configuration. Use only with a fresh project name on a test runner.
 services:
+  proxy:
+    ports: !override
+      - target: 443
+        host_ip: 127.0.0.1
   app:
     environment:
       NODE_EXTRA_CA_CERTS: /certs/smtp.crt
