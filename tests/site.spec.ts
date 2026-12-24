@@ -31,6 +31,10 @@ function mail(to: string, part = "verify-email") {
 }
 async function register(page: Page, to: string, name: string) {
   await page.goto("/register");
+  await confirmRegistration(page, to, name);
+  await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
+}
+async function confirmRegistration(page: Page, to: string, name: string) {
   await page.getByLabel("Публичное имя").fill(name);
   await page.getByLabel("Электронная почта").fill(to);
   await page.getByLabel("Пароль").fill(password);
@@ -40,7 +44,6 @@ async function register(page: Page, to: string, name: string) {
   const link = mail(to)!;
   expect(link.startsWith(base + "/")).toBeTruthy();
   await page.goto(link);
-  await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
 }
 async function api(page: Page, body: Record<string, unknown>, origin = base) {
   return page.request.post("/api/actions", { data: body, headers: { origin } });
@@ -72,10 +75,16 @@ test.afterAll(async () => {
       "delete from checkins where goal in (select id from goals where uid=any($1))",
       [ids],
     );
-    await c.query("delete from goals where uid=any($1)", [ids]);
+    const personal = await c.query(
+      "delete from goals where uid=any($1) returning event, title",
+      [ids],
+    );
     await c.query(
-      "delete from events where title=$1 and not exists(select 1 from goals where event=events.id)",
-      [key],
+      "delete from events where (title=$1 or id=any($2)) and not exists(select 1 from goals where event=events.id)",
+      [
+        key,
+        personal.rows.filter((g) => g.title === studyGoal).map((g) => g.event),
+      ],
     );
     await c.query('delete from "user" where email=any($1)', [users]);
     await c.query("commit");
@@ -83,6 +92,54 @@ test.afterAll(async () => {
     c.release(true);
     await db.end();
   }
+});
+const studyGoal = "Решить 17 задач по SQL";
+test("Из гостевого черновика в личный дневник и рейтинг", async ({ page }) => {
+  const address = "study-" + email;
+  users.push(address);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/join");
+  await page.getByLabel("Цель", { exact: true }).fill(studyGoal);
+  await page
+    .getByLabel("Ежедневный шаг")
+    .fill("Решать одну задачу каждый день");
+  await page.getByLabel("Срок в днях").fill("17");
+  await page.getByLabel("Направление развития").selectOption("mind");
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.getByRole("link", { name: "Создать аккаунт" }).click();
+  await confirmRegistration(page, address, "Участник практикума");
+  await expect(page).toHaveURL(base + "/join");
+  await expect(
+    page.getByText("17 дней", { exact: false }).first(),
+  ).toBeVisible();
+  await page.getByText("Опубликовать цель").click();
+  await expect(page.locator("h1")).toHaveText(studyGoal);
+  await page.getByText("Отметиться сегодня").click();
+  await page
+    .locator("textarea")
+    .fill("Собрал первый запрос с группировкой по дням.");
+  await page.getByText("Подтвердить выполнение").click();
+  await expect(page.locator(".progress")).toHaveText("1 / 17 5%");
+  await page.reload();
+  await expect(page.getByText("Сегодня выполнено")).toBeVisible();
+  const capture = async (name: string) => {
+    if (process.env.CI || process.env.SAVE_WALKTHROUGH !== "1") return;
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: ".local/screens/" + name + ".png",
+      fullPage: true,
+    });
+  };
+  await capture("day-one");
+  await page.goto("/me");
+  const growth = page.getByRole("region", { name: "Личный прогресс" });
+  await expect(growth.locator("strong")).toHaveText("10 XP");
+  await expect(growth.locator(".earned")).toHaveText(/Первый шаг/);
+  await capture("level-one");
+  await page.goto("/leaderboard?s=практикума");
+  await expect(
+    page.getByText(studyGoal, { exact: true }).first(),
+  ).toBeVisible();
 });
 test("public navigation, Cyrillic search, access control", async ({ page }) => {
   const health = await page.request.get("/api/health");
