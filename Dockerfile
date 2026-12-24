@@ -20,7 +20,7 @@ COPY --from=runtime-deps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY package.json next.config.mjs ./
 COPY public/ public/
-COPY scripts/ scripts/
-COPY db/ db/
+COPY scripts/migrate.mjs scripts/preflight.mjs ./scripts/
+COPY db/*.sql ./db/
 USER node
 CMD ["sh", "-ec", "node scripts/migrate.mjs && node scripts/preflight.mjs && exec node node_modules/next/dist/bin/next start -H 0.0.0.0"]

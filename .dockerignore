@@ -9,7 +9,9 @@
 !src/
 !src/**
 !db/
+db/**
 !db/*.sql
 !scripts/
+scripts/**
 !scripts/preflight.mjs
 !scripts/migrate.mjs
