@@ -19,6 +19,7 @@ import {
   Camera,
 } from "lucide-react";
 import { daysLabel } from "@/lib/rules.mjs";
+import { directions } from "@/lib/experience.mjs";
 
 type Fields = Record<string, unknown>;
 type Result = { error?: string; message?: string; url?: string; code?: string };
@@ -374,6 +375,7 @@ export function Join({
   events: Season[];
 }) {
   const [draft, set] = useState({
+    direction: "discipline" as keyof typeof directions,
     title: "",
     step: "",
     days: "30",
@@ -392,7 +394,12 @@ export function Join({
         saved.value &&
         (!saved.value.event || events.some((x) => x.id === saved.value.event))
       ) {
-        set(saved.value);
+        set({
+          ...saved.value,
+          direction: Object.hasOwn(directions, saved.value.direction)
+            ? saved.value.direction
+            : "discipline",
+        });
         review(signed);
       } else {
         localStorage.removeItem("ladder-draft");
@@ -416,7 +423,7 @@ export function Join({
             " " +
             daysLabel(+draft.days) +
             " с сегодняшнего дня"}{" "}
-        · {active?.zone || draft.zone}
+        · {active?.zone || draft.zone} · {directions[draft.direction]}
       </small>
     </div>
   );
@@ -517,6 +524,24 @@ export function Join({
                 maxLength={160}
                 pattern=".*\S.*"
               />
+            </label>
+            <label>
+              Направление развития
+              <select
+                value={draft.direction}
+                onChange={(e) =>
+                  set({
+                    ...draft,
+                    direction: e.target.value as keyof typeof directions,
+                  })
+                }
+              >
+                {Object.entries(directions).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
             {!active && (
               <>

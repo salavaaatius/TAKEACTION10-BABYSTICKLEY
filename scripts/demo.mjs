@@ -145,8 +145,25 @@ try {
       [title, days, today],
     );
     const g = await q(
-      "insert into goals(uid,event,title,step,joined) values($1,$2,$3,$4,now()-($5::int-1)*interval '1 day') returning id",
-      [uid, e.id, title, step, today],
+      "insert into goals(uid,event,title,step,joined,direction) values($1,$2,$3,$4,now()-($5::int-1)*interval '1 day',$6) returning id",
+      [
+        uid,
+        e.id,
+        title,
+        step,
+        today,
+        [
+          "body",
+          "discipline",
+          "mind",
+          "mind",
+          "mind",
+          "body",
+          "mind",
+          "discipline",
+          "discipline",
+        ][i],
+      ],
     );
     for (let day = 1; day <= today; day++) {
       if (
