@@ -33,7 +33,8 @@ const c = new pg.Client({
 });
 try {
   await c.connect();
-  await c.query("select 1 from board limit 1");
+  await c.query("select 1 from board limit 0");
+  await c.query("select 1 from earned_days limit 0");
   if (
     (await c.query('select 1 from "user" where id=$1', ["sample-0"])).rowCount
   )

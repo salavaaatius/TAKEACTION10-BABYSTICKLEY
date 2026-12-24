@@ -1,0 +1,15 @@
+name: Server installation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Compose, HTTPS, email submission and restore
+        run: bash deploy/check.sh
