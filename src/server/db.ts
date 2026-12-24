@@ -2,10 +2,13 @@ import pg from "pg";
 const state = globalThis as typeof globalThis & { ladder?: pg.Pool };
 export const pool = (state.ladder ??= new pg.Pool({
   connectionString: process.env.DATABASE_URL,
-  max: 10,
-  connectionTimeoutMillis: 5000,
+  max: process.env.VERCEL_ENV ? 3 : 10,
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 5000,
   statement_timeout: 10000,
 }));
+if (!pool.listenerCount("error"))
+  pool.on("error", () => console.error("Idle database connection closed"));
 export async function rows<T = Record<string, any>>(
   sql: string,
   args: unknown[] = [],

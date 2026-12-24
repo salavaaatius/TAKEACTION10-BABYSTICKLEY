@@ -3,7 +3,8 @@ import { headers } from "next/headers";
 import { appendFile, mkdir } from "node:fs/promises";
 import nodemailer from "nodemailer";
 import { pool, one, isAdmin, local } from "./db";
-const baseURL = process.env.BETTER_AUTH_URL;
+import { appOrigin } from "@/lib/origin.mjs";
+const baseURL = appOrigin(process.env);
 async function deliver(email: string, subject: string, url: string) {
   if (local) {
     await mkdir(".local", { recursive: true });
@@ -16,7 +17,10 @@ async function deliver(email: string, subject: string, url: string) {
   }
   if (!process.env.SMTP_URL || !process.env.MAIL_FROM)
     throw Error("SMTP not configured");
-  const transport = nodemailer.createTransport(process.env.SMTP_URL);
+  const transport = nodemailer.createTransport(process.env.SMTP_URL, {
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
   await transport.sendMail({
     from: process.env.MAIL_FROM,
     to: email,

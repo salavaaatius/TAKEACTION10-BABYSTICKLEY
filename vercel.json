@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true }
+  },
+  "installCommand": "npx --yes pnpm@11.25.0 install --frozen-lockfile",
+  "buildCommand": "node node_modules/next/dist/bin/next build --webpack && node scripts/prepare-host.mjs"
+}

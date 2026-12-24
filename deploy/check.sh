@@ -21,7 +21,9 @@ for attempt in {1..20}; do
   if stack exec -T proxy cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/root.crt"; then break; fi
   sleep 1
 done
-site() { curl --fail --silent --show-error --cacert "$RUNNER_TEMP/root.crt" "$@"; }
+endpoint=$(stack port proxy 443)
+[[ "$endpoint" == 127.0.0.1:* ]]
+site() { curl --connect-to "localhost:443:$endpoint" --fail --silent --show-error --cacert "$RUNNER_TEMP/root.crt" "$@"; }
 site https://localhost/api/health | grep -F '"ok":true'
 site https://localhost/ -o "$RUNNER_TEMP/home.html"
 grep -q 'Поставить цель' "$RUNNER_TEMP/home.html"

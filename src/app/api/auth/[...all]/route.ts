@@ -1,4 +1,5 @@
 import { auth } from "@/server/auth";
+import { appOrigin } from "@/lib/origin.mjs";
 const permitted = new Set([
   "sign-in/email",
   "sign-up/email",
@@ -15,7 +16,7 @@ async function handle(request: Request) {
     return new Response(null, { status: 404 });
   if (
     request.method === "POST" &&
-    request.headers.get("origin") !== process.env.BETTER_AUTH_URL
+    request.headers.get("origin") !== appOrigin(process.env)
   )
     return new Response(null, { status: 403 });
   if (Number(request.headers.get("content-length")) > 16384)

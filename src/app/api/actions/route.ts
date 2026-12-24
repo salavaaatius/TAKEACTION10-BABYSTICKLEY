@@ -1,11 +1,12 @@
 import { pool, one } from "@/server/db";
 import { viewer } from "@/server/auth";
 import { execute, Invalid } from "@/server/actions";
+import { appOrigin } from "@/lib/origin.mjs";
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
 export async function POST(req: Request) {
   if (
-    req.headers.get("origin") !== process.env.BETTER_AUTH_URL ||
+    req.headers.get("origin") !== appOrigin(process.env) ||
     req.headers.get("content-type") !== "application/json"
   )
     return fail("Запрос отклонён.", 403);
